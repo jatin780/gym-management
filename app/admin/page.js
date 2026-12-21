@@ -77,6 +77,13 @@ export default function AdminDashboardPage() {
   // Gym Info state
   const [gymInfo, setGymInfo] = useState(null);
   const [infoSavedMsg, setInfoSavedMsg] = useState("");
+  const [adminCreds, setAdminCreds] = useState({
+    newName: "",
+    newEmail: "",
+    currentPassword: "",
+    newPassword: "",
+  });
+  const [credsMsg, setCredsMsg] = useState(null);
 
   async function loadAll(range = reportRange) {
     try {
@@ -87,6 +94,11 @@ export default function AdminDashboardPage() {
         return;
       }
       setUser(authData.user);
+      setAdminCreds((prev) => ({
+        ...prev,
+        newName: prev.newName || authData.user.name || "",
+        newEmail: prev.newEmail || authData.user.email || "",
+      }));
 
       const [attData, memData, payData, planData, routData, logData, infoData, entData] =
         await Promise.all([
@@ -283,6 +295,24 @@ export default function AdminDashboardPage() {
       }
     };
     reader.readAsDataURL(file);
+  }
+
+  async function handleChangeAdminCreds(e) {
+    e.preventDefault();
+    setCredsMsg(null);
+    const res = await fetch("/api/auth/change-admin-credentials", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(adminCreds),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setCredsMsg({ type: "success", text: data.message });
+      setAdminCreds((prev) => ({ ...prev, currentPassword: "", newPassword: "" }));
+      loadAll();
+    } else {
+      setCredsMsg({ type: "error", text: data.error || "Failed to update credentials." });
+    }
   }
 
   const filteredMembers = members.filter(
@@ -1339,6 +1369,94 @@ export default function AdminDashboardPage() {
               className="rounded-xl bg-orange-500 px-6 py-2.5 text-sm font-bold text-slate-950 hover:bg-orange-400"
             >
               Save All Gym Settings
+            </button>
+          </form>
+        )}
+
+        {activeTab === "info" && (
+          <form
+            onSubmit={handleChangeAdminCreds}
+            className="mx-auto mt-8 max-w-3xl space-y-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-6"
+          >
+            <h2 className="text-lg font-bold text-white">
+              Admin Login Email &amp; Password
+            </h2>
+            <p className="text-xs text-slate-400">
+              Change your default admin login email or password for production security.
+            </p>
+            {credsMsg && (
+              <p
+                className={`rounded-xl px-4 py-2.5 text-sm ${
+                  credsMsg.type === "success"
+                    ? "bg-emerald-500/15 text-emerald-300"
+                    : "bg-rose-500/15 text-rose-300"
+                }`}
+              >
+                {credsMsg.text}
+              </p>
+            )}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs text-slate-400">Admin Name</label>
+                <input
+                  type="text"
+                  value={adminCreds.newName}
+                  onChange={(e) =>
+                    setAdminCreds({ ...adminCreds, newName: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-slate-400">
+                  Admin Login Email
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={adminCreds.newEmail}
+                  onChange={(e) =>
+                    setAdminCreds({ ...adminCreds, newEmail: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-slate-400">
+                  Current Password (Required)
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={adminCreds.currentPassword}
+                  onChange={(e) =>
+                    setAdminCreds({ ...adminCreds, currentPassword: e.target.value })
+                  }
+                  placeholder="••••••••"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-slate-400">
+                  New Password (min 6 chars, optional)
+                </label>
+                <input
+                  type="password"
+                  minLength={6}
+                  value={adminCreds.newPassword}
+                  onChange={(e) =>
+                    setAdminCreds({ ...adminCreds, newPassword: e.target.value })
+                  }
+                  placeholder="Leave blank to keep current"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white"
+                />
+              </div>
+            </div>
+            <button
+              type="submit"
+              className="rounded-xl bg-emerald-500 px-6 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400"
+            >
+              Update Admin Credentials
             </button>
           </form>
         )}
