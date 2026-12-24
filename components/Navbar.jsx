@@ -57,6 +57,9 @@ export default function Navbar({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   async function handleLogout() {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("gym_saved_member_id");
+    }
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/login");
     router.refresh();

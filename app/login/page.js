@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import { ShieldCheck, User, Lock, Mail, ArrowRight } from "lucide-react";
@@ -12,6 +12,32 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
+
+  useEffect(() => {
+    // Keep member/admin logged in if they navigate back to /login without logging out
+    fetch("/api/auth/me")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.user?.role === "admin") {
+          router.replace("/admin");
+          return;
+        }
+        if (data?.user?.role === "member") {
+          router.replace("/member");
+          return;
+        }
+        const savedId =
+          typeof window !== "undefined"
+            ? localStorage.getItem("gym_saved_member_id")
+            : "";
+        if (savedId) {
+          setIdentifier(savedId);
+        }
+        setCheckingSession(false);
+      })
+      .catch(() => setCheckingSession(false));
+  }, [router]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -29,12 +55,27 @@ export default function LoginPage() {
         setLoading(false);
         return;
       }
-      router.push(data.user.role === "admin" ? "/admin" : "/member");
+      if (typeof window !== "undefined") {
+        if (data.user.role === "member" && data.user.memberId) {
+          localStorage.setItem("gym_saved_member_id", data.user.memberId);
+        } else {
+          localStorage.removeItem("gym_saved_member_id");
+        }
+      }
+      router.replace(data.user.role === "admin" ? "/admin" : "/member");
       router.refresh();
     } catch {
       setError("Network error. Please try again.");
       setLoading(false);
     }
+  }
+
+  if (checkingSession) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-slate-300 flex items-center justify-center">
+        Checking saved session...
+      </div>
+    );
   }
 
   return (

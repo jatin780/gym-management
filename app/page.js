@@ -114,10 +114,14 @@ export default function HomePage() {
             </p>
             <div className="flex flex-wrap gap-4 pt-2">
               <Link
-                href="/login"
+                href={user ? (user.role === "admin" ? "/admin" : "/member") : "/login"}
                 className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-orange-500/20 transition hover:bg-orange-400"
               >
-                Member / Admin Login
+                {user
+                  ? user.role === "admin"
+                    ? "Open Admin Dashboard"
+                    : `Open Member Portal (${user.memberId})`
+                  : "Member / Admin Login"}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

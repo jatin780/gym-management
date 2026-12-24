@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import QrScanner from "@/components/QrScanner";
 import MemberIdCard from "@/components/MemberIdCard";
+import CameraPhotoCapture from "@/components/CameraPhotoCapture";
 import {
   QrCode,
   Users,
@@ -699,10 +700,16 @@ export default function AdminDashboardPage() {
                   placeholder="Login Password (default: member123)"
                   className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
                 />
-                <div className="rounded-xl border border-slate-800 bg-slate-950 p-3">
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                <div className="space-y-2.5 rounded-xl border border-slate-800 bg-slate-950 p-3">
+                  <label className="block text-xs font-semibold text-slate-300">
                     Member Photo (Locked after registration)
                   </label>
+                  <CameraPhotoCapture
+                    onCapture={(dataUrl) =>
+                      setNewMember((prev) => ({ ...prev, photoUrl: dataUrl }))
+                    }
+                  />
+                  <div className="text-[11px] text-slate-400">Or upload from device:</div>
                   <input
                     type="file"
                     accept="image/*"
@@ -713,7 +720,7 @@ export default function AdminDashboardPage() {
                     <img
                       src={newMember.photoUrl}
                       alt="Preview"
-                      className="mt-2 h-16 w-16 rounded-xl border border-orange-500/40 object-cover"
+                      className="mt-2 h-20 w-20 rounded-xl border border-orange-500/40 object-cover"
                     />
                   )}
                 </div>
