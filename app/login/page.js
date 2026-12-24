@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import { ShieldCheck, User, Lock, Mail, ArrowRight } from "lucide-react";
 
@@ -38,18 +37,6 @@ export default function LoginPage() {
     }
   }
 
-  function fillDemo(type) {
-    setLoginType(type);
-    setError("");
-    if (type === "admin") {
-      setIdentifier("admin@ironpulse.fit");
-      setPassword("admin123");
-    } else {
-      setIdentifier("jatin@ironpulse.fit");
-      setPassword("member123");
-    }
-  }
-
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <Navbar />
@@ -58,11 +45,10 @@ export default function LoginPage() {
           <div className="mb-6 text-center">
             <h1 className="text-2xl font-bold text-white">Welcome Back</h1>
             <p className="mt-1 text-sm text-slate-400">
-              Sign in to access your Gym Portal
+              Sign in with your Member ID or Admin account
             </p>
           </div>
 
-          {/* Separate Admin & Member Login Tabs */}
           <div className="mb-6 grid grid-cols-2 gap-2 rounded-xl bg-slate-950 p-1.5">
             <button
               type="button"
@@ -105,7 +91,9 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                {loginType === "admin" ? "Admin Email" : "Email or Member ID (e.g. GYM001)"}
+                {loginType === "admin"
+                  ? "Admin Email"
+                  : "Member ID (e.g. GYM001) or Email"}
               </label>
               <div className="relative">
                 <Mail className="absolute left-3.5 top-3 h-4 w-4 text-slate-500" />
@@ -115,7 +103,7 @@ export default function LoginPage() {
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder={
-                    loginType === "admin" ? "admin@ironpulse.fit" : "GYM001 or email"
+                    loginType === "admin" ? "Enter admin email" : "Enter Member ID (GYM001)"
                   }
                   className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:border-orange-500 focus:outline-none"
                 />
@@ -153,34 +141,10 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Quick Demo Credentials */}
-          <div className="mt-6 border-t border-slate-800 pt-5">
-            <p className="mb-2.5 text-center text-xs font-medium text-slate-400">
-              Quick Demo Access
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => fillDemo("member")}
-                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-300 hover:border-orange-500/50 hover:text-white"
-              >
-                Fill Member (GYM001)
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemo("admin")}
-                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-300 hover:border-orange-500/50 hover:text-white"
-              >
-                Fill Admin Demo
-              </button>
-            </div>
-          </div>
-
-          <p className="mt-6 text-center text-sm text-slate-400">
-            New to IronPulse?{" "}
-            <Link href="/register" className="font-semibold text-orange-400 hover:underline">
-              Register as a Member
-            </Link>
+          <p className="mt-6 text-center text-xs text-slate-400">
+            New member? Please contact the gym admin at reception to receive your{" "}
+            <span className="text-orange-400 font-semibold">Member ID</span> &amp;
+            password.
           </p>
         </div>
       </main>

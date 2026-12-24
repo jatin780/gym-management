@@ -46,7 +46,8 @@ export default function AdminDashboardPage() {
     email: "",
     plan: "Monthly",
     goal: "Muscle Gain",
-    paymentStatus: "Paid",
+    password: "",
+    photoUrl: "",
   });
   const [memberMsg, setMemberMsg] = useState("");
 
@@ -160,24 +161,43 @@ export default function AdminDashboardPage() {
     }
   }
 
+  function handleMemberPhotoUpload(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setNewMember((prev) => ({ ...prev, photoUrl: reader.result }));
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
   async function handleAddMember(e) {
     e.preventDefault();
     setMemberMsg("");
+    const payload = {
+      ...newMember,
+      password: newMember.password.trim() || "member123",
+    };
     const res = await fetch("/api/members", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(newMember),
+      body: JSON.stringify(payload),
     });
     const data = await res.json();
     if (res.ok) {
-      setMemberMsg(`Added ${data.member.name} (${data.member.memberId}) with QR pass!`);
+      setMemberMsg(
+        `Registered ${data.member.name}! Give them Member ID: ${data.member.memberId} & Password: ${payload.password}`
+      );
       setNewMember({
         name: "",
         phone: "",
         email: "",
         plan: "Monthly",
         goal: "Muscle Gain",
-        paymentStatus: "Paid",
+        password: "",
+        photoUrl: "",
       });
       loadAll();
     } else {
@@ -353,9 +373,8 @@ export default function AdminDashboardPage() {
             {[
               { id: "attendance", label: "QR Attendance", icon: QrCode },
               { id: "members", label: "Members", icon: Users },
-              { id: "fees", label: "Fees & Plans", icon: CreditCard },
               { id: "routines", label: "Workouts & Diet", icon: Dumbbell },
-              { id: "info", label: "Gym Info", icon: Settings },
+              { id: "info", label: "Gym Info & Security", icon: Settings },
             ].map((tab) => {
               const Icon = tab.icon;
               return (
@@ -667,22 +686,37 @@ export default function AdminDashboardPage() {
                   onChange={(e) => setNewMember({ ...newMember, plan: e.target.value })}
                   className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
                 >
-                  {plans.map((p) => (
-                    <option key={p.name} value={p.name}>
-                      {p.name} (₹{Number(p.price).toLocaleString("en-IN")})
-                    </option>
-                  ))}
+                  <option value="Monthly">Monthly (30 Days)</option>
+                  <option value="Quarterly">Quarterly (90 Days)</option>
+                  <option value="Yearly">Yearly (365 Days)</option>
                 </select>
-                <select
-                  value={newMember.paymentStatus}
+                <input
+                  type="text"
+                  value={newMember.password}
                   onChange={(e) =>
-                    setNewMember({ ...newMember, paymentStatus: e.target.value })
+                    setNewMember({ ...newMember, password: e.target.value })
                   }
+                  placeholder="Login Password (default: member123)"
                   className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
-                >
-                  <option value="Paid">Payment: Paid</option>
-                  <option value="Pending">Payment: Pending</option>
-                </select>
+                />
+                <div className="rounded-xl border border-slate-800 bg-slate-950 p-3">
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                    Member Photo (Locked after registration)
+                  </label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleMemberPhotoUpload}
+                    className="w-full text-xs text-slate-300"
+                  />
+                  {newMember.photoUrl && (
+                    <img
+                      src={newMember.photoUrl}
+                      alt="Preview"
+                      className="mt-2 h-16 w-16 rounded-xl border border-orange-500/40 object-cover"
+                    />
+                  )}
+                </div>
                 <button
                   type="submit"
                   className="w-full rounded-xl bg-orange-500 py-2.5 text-sm font-bold text-slate-950 hover:bg-orange-400"
@@ -729,8 +763,23 @@ export default function AdminDashboardPage() {
                             {m.memberId}
                           </td>
                           <td className="py-3">
-                            <p className="font-semibold text-white">{m.name}</p>
-                            <p className="text-xs text-slate-400">{m.phone}</p>
+                            <div className="flex items-center gap-2.5">
+                              {m.photoUrl ? (
+                                <img
+                                  src={m.photoUrl}
+                                  alt={m.name}
+                                  className="h-8 w-8 rounded-lg object-cover border border-slate-700"
+                                />
+                              ) : (
+                                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-xs font-bold text-orange-400">
+                                  {(m.name || "M").charAt(0).toUpperCase()}
+                                </div>
+                              )}
+                              <div>
+                                <p className="font-semibold text-white">{m.name}</p>
+                                <p className="text-xs text-slate-400">{m.phone}</p>
+                              </div>
+                            </div>
                           </td>
                           <td className="py-3 text-slate-300">{m.plan}</td>
                           <td className="py-3 font-mono text-xs text-slate-400">
@@ -794,200 +843,6 @@ export default function AdminDashboardPage() {
                   />
                 </div>
               )}
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: FEES & PAYMENTS */}
-        {activeTab === "fees" && (
-          <div className="space-y-8">
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-lg font-bold text-white">
-                  Manage Membership Plans &amp; Pricing
-                </h2>
-                {planMsg && (
-                  <span className="rounded-lg bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300">
-                    {planMsg}
-                  </span>
-                )}
-              </div>
-              <div className="grid gap-4 md:grid-cols-3">
-                {plans.map((p, idx) => (
-                  <div
-                    key={p.name}
-                    className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-3"
-                  >
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-lg font-bold text-white">{p.name} Plan</h3>
-                      <span className="text-xs text-orange-400">{p.badge || "Plan"}</span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className="mb-1 block text-[11px] text-slate-400">
-                          Price (₹)
-                        </label>
-                        <input
-                          type="number"
-                          min={1}
-                          value={p.price}
-                          onChange={(e) => {
-                            const updated = [...plans];
-                            updated[idx] = { ...p, price: Number(e.target.value) };
-                            setPlans(updated);
-                          }}
-                          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm font-bold text-white"
-                        />
-                      </div>
-                      <div>
-                        <label className="mb-1 block text-[11px] text-slate-400">
-                          Days
-                        </label>
-                        <input
-                          type="number"
-                          min={1}
-                          value={p.durationDays}
-                          onChange={(e) => {
-                            const updated = [...plans];
-                            updated[idx] = {
-                              ...p,
-                              durationDays: Number(e.target.value),
-                            };
-                            setPlans(updated);
-                          }}
-                          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-white"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-[11px] text-slate-400">
-                        Badge Label
-                      </label>
-                      <input
-                        type="text"
-                        value={p.badge || ""}
-                        onChange={(e) => {
-                          const updated = [...plans];
-                          updated[idx] = { ...p, badge: e.target.value };
-                          setPlans(updated);
-                        }}
-                        className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleSavePlan(plans[idx])}
-                      className="w-full rounded-xl bg-slate-800 py-2 text-xs font-bold text-orange-400 transition hover:bg-slate-700"
-                    >
-                      Save {p.name} Price
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid gap-8 lg:grid-cols-12">
-              <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 lg:col-span-4">
-                <h3 className="mb-4 text-lg font-bold text-white">Record Payment</h3>
-                <form onSubmit={handleRecordPayment} className="space-y-3">
-                  <input
-                    type="text"
-                    required
-                    value={paymentForm.memberId}
-                    onChange={(e) =>
-                      setPaymentForm({ ...paymentForm, memberId: e.target.value })
-                    }
-                    placeholder="Member ID (e.g. GYM004)"
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
-                  />
-                  <select
-                    value={paymentForm.plan}
-                    onChange={(e) =>
-                      setPaymentForm({ ...paymentForm, plan: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
-                  >
-                    {plans.map((p) => (
-                      <option key={p.name} value={p.name}>
-                        {p.name} (₹{Number(p.price).toLocaleString("en-IN")})
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    value={paymentForm.method}
-                    onChange={(e) =>
-                      setPaymentForm({ ...paymentForm, method: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
-                  >
-                    <option value="UPI">UPI</option>
-                    <option value="Cash">Cash</option>
-                    <option value="Card">Card</option>
-                  </select>
-                  <button
-                    type="submit"
-                    className="w-full rounded-xl bg-orange-500 py-2.5 text-sm font-bold text-slate-950 hover:bg-orange-400"
-                  >
-                    Save &amp; Activate Plan
-                  </button>
-                </form>
-              </div>
-
-              <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 lg:col-span-8">
-                <h3 className="mb-4 text-lg font-bold text-white">Payment Records</h3>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm">
-                    <thead className="border-b border-slate-800 text-xs uppercase text-slate-400">
-                      <tr>
-                        <th className="py-2">Member</th>
-                        <th className="py-2">Plan</th>
-                        <th className="py-2">Amount</th>
-                        <th className="py-2">Status</th>
-                        <th className="py-2 text-right">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-800/70">
-                      {payments.map((p) => (
-                        <tr key={p._id}>
-                          <td className="py-3">
-                            <span className="font-mono text-xs text-orange-400">
-                              {p.memberId}
-                            </span>{" "}
-                            <span className="text-white">{p.memberName}</span>
-                          </td>
-                          <td className="py-3 text-slate-300">{p.plan}</td>
-                          <td className="py-3 text-white">
-                            ₹{Number(p.amount).toLocaleString("en-IN")}
-                          </td>
-                          <td className="py-3">
-                            <span
-                              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                                p.status === "Paid"
-                                  ? "bg-emerald-500/20 text-emerald-400"
-                                  : p.status === "Pending"
-                                  ? "bg-amber-500/20 text-amber-400"
-                                  : "bg-rose-500/20 text-rose-400"
-                              }`}
-                            >
-                              {p.status}
-                            </span>
-                          </td>
-                          <td className="py-3 text-right">
-                            {p.status !== "Paid" && (
-                              <button
-                                onClick={() => handleMarkPaid(p._id)}
-                                className="rounded-lg bg-emerald-500/20 px-3 py-1 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30"
-                              >
-                                Mark Paid
-                              </button>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
             </div>
           </div>
         )}

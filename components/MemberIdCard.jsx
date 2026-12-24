@@ -83,24 +83,37 @@ export default function MemberIdCard({
         </div>
 
         <div className="mt-5 flex flex-col items-center justify-between gap-6 sm:flex-row">
-          <div className="space-y-2 text-center sm:text-left">
-            <h3 className="text-2xl font-bold text-white">{member.name}</h3>
-            <p className="font-mono text-sm font-semibold text-orange-400">
-              Member ID: {member.memberId}
-            </p>
-            <div className="space-y-1 pt-1 text-sm text-slate-300">
-              <p>
-                <span className="text-slate-400">Plan:</span>{" "}
-                <span className="font-semibold text-white">{member.plan}</span>
+          <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+            {member.photoUrl ? (
+              <img
+                src={member.photoUrl}
+                alt={member.name}
+                className="h-24 w-24 shrink-0 rounded-2xl border-2 border-orange-500/50 object-cover shadow-lg"
+              />
+            ) : (
+              <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border border-slate-700 bg-slate-800 text-2xl font-bold text-orange-400">
+                {(member.name || "M").charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div className="space-y-1.5 text-center sm:text-left">
+              <h3 className="text-2xl font-bold text-white">{member.name}</h3>
+              <p className="font-mono text-sm font-semibold text-orange-400">
+                Member ID: {member.memberId}
               </p>
-              <p>
-                <span className="text-slate-400">Valid Until:</span>{" "}
-                <span className="font-semibold text-white">{member.expiryDate}</span>
-              </p>
-              <p>
-                <span className="text-slate-400">Phone:</span>{" "}
-                <span className="text-slate-200">{member.phone}</span>
-              </p>
+              <div className="space-y-1 pt-1 text-sm text-slate-300">
+                <p>
+                  <span className="text-slate-400">Plan:</span>{" "}
+                  <span className="font-semibold text-white">{member.plan}</span>
+                </p>
+                <p>
+                  <span className="text-slate-400">Valid Until:</span>{" "}
+                  <span className="font-semibold text-white">{member.expiryDate}</span>
+                </p>
+                <p>
+                  <span className="text-slate-400">Phone:</span>{" "}
+                  <span className="text-slate-200">{member.phone}</span>
+                </p>
+              </div>
             </div>
           </div>
 

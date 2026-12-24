@@ -106,6 +106,7 @@ export async function POST(req) {
         name: member.name,
         plan: member.plan,
         expiryDate: member.expiryDate,
+        photoUrl: member.photoUrl || "",
       },
     });
   } catch (err) {

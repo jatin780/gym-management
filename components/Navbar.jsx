@@ -91,12 +91,6 @@ export default function Navbar({
             Facilities
           </Link>
           <Link
-            href="/#plans"
-            className="text-sm font-medium text-slate-300 transition hover:text-white"
-          >
-            Plans &amp; Fees
-          </Link>
-          <Link
             href="/#contact"
             className="text-sm font-medium text-slate-300 transition hover:text-white"
           >
@@ -133,15 +127,9 @@ export default function Navbar({
             <div className="flex items-center gap-3 pl-2">
               <Link
                 href="/login"
-                className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white"
+                className="rounded-lg bg-orange-500 px-5 py-2 text-sm font-semibold text-slate-950 transition hover:bg-orange-400"
               >
-                Login
-              </Link>
-              <Link
-                href="/register"
-                className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-orange-400"
-              >
-                Join Now
+                Member / Admin Login
               </Link>
             </div>
           )}
@@ -174,13 +162,6 @@ export default function Navbar({
               Facilities
             </Link>
             <Link
-              href="/#plans"
-              onClick={() => setMobileOpen(false)}
-              className="text-sm font-medium text-slate-300"
-            >
-              Plans &amp; Fees
-            </Link>
-            <Link
               href="/#contact"
               onClick={() => setMobileOpen(false)}
               className="text-sm font-medium text-slate-300"
@@ -204,20 +185,12 @@ export default function Navbar({
                   </button>
                 </>
               ) : (
-                <>
-                  <Link
-                    href="/login"
-                    className="rounded-lg border border-slate-700 px-4 py-2 text-center text-sm font-semibold text-slate-200"
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    href="/register"
-                    className="rounded-lg bg-orange-500 px-4 py-2 text-center text-sm font-semibold text-slate-950"
-                  >
-                    Join Now
-                  </Link>
-                </>
+                <Link
+                  href="/login"
+                  className="rounded-lg bg-orange-500 px-4 py-2 text-center text-sm font-semibold text-slate-950"
+                >
+                  Member / Admin Login
+                </Link>
               )}
             </div>
           </div>

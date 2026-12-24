@@ -114,17 +114,11 @@ export default function HomePage() {
             </p>
             <div className="flex flex-wrap gap-4 pt-2">
               <Link
-                href="/register"
+                href="/login"
                 className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-orange-500/20 transition hover:bg-orange-400"
               >
-                Become a Member
+                Member / Admin Login
                 <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-6 py-3.5 text-sm font-bold text-white transition hover:border-slate-500 hover:bg-slate-800"
-              >
-                Admin / Member Login
               </Link>
             </div>
             <div className="grid grid-cols-3 gap-4 border-t border-slate-800 pt-6">
@@ -295,71 +289,6 @@ export default function HomePage() {
               </div>
             </div>
           )}
-        </div>
-      </section>
-
-      {/* Fee Structure */}
-      <section id="plans" className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-        <div className="mb-12 text-center">
-          <span className="text-xs font-bold uppercase tracking-widest text-orange-400">
-            Membership Fee Structure
-          </span>
-          <h2 className="mt-2 text-3xl font-bold text-white sm:text-4xl">
-            Simple, Transparent Plans
-          </h2>
-          <p className="mt-2 text-sm text-slate-400">
-            Every plan includes a unique Member ID (e.g., GYM001) and Digital QR Card.
-          </p>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-3">
-          {plans.map((plan) => (
-            <div
-              key={plan.name}
-              className={`relative flex flex-col justify-between rounded-2xl border p-6 ${
-                plan.name === "Quarterly"
-                  ? "border-orange-500 bg-gradient-to-b from-orange-500/10 to-slate-900 shadow-xl shadow-orange-500/10"
-                  : "border-slate-800 bg-slate-900/70"
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xl font-bold text-white">{plan.name}</h3>
-                  {plan.badge && (
-                    <span className="rounded-full bg-orange-500/20 px-3 py-1 text-xs font-bold text-orange-400">
-                      {plan.badge}
-                    </span>
-                  )}
-                </div>
-                <div className="mt-4 flex items-baseline gap-1">
-                  <span className="text-4xl font-extrabold text-white">
-                    ₹{plan.price.toLocaleString("en-IN")}
-                  </span>
-                  <span className="text-sm text-slate-400">
-                    / {plan.durationDays} days
-                  </span>
-                </div>
-                <ul className="mt-6 space-y-3">
-                  {(plan.features || []).map((feat, i) => (
-                    <li key={i} className="flex items-start gap-2.5 text-sm text-slate-300">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <Link
-                href={`/register?plan=${plan.name}`}
-                className={`mt-8 block rounded-xl py-3 text-center text-sm font-bold transition ${
-                  plan.name === "Quarterly"
-                    ? "bg-orange-500 text-slate-950 hover:bg-orange-400"
-                    : "border border-slate-700 bg-slate-800 text-white hover:bg-slate-700"
-                }`}
-              >
-                Choose {plan.name}
-              </Link>
-            </div>
-          ))}
         </div>
       </section>
 

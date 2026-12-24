@@ -5,13 +5,11 @@ import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import MemberIdCard from "@/components/MemberIdCard";
 import QrScanner from "@/components/QrScanner";
-import RazorpayCheckoutButton from "@/components/RazorpayCheckoutButton";
 import {
   QrCode,
   CalendarCheck,
   Dumbbell,
   Utensils,
-  CreditCard,
   CheckCircle2,
   AlertTriangle,
   PlusCircle,
@@ -135,17 +133,30 @@ export default function MemberPortalPage() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         {/* Header */}
         <div className="no-print mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <h1 className="text-2xl font-bold text-white sm:text-3xl">
-              Welcome, {member?.name}
-            </h1>
-            <p className="text-sm text-slate-400">
-              Member ID:{" "}
-              <span className="font-mono font-semibold text-orange-400">
-                {member?.memberId}
-              </span>{" "}
-              • Goal: {member?.goal}
-            </p>
+          <div className="flex items-center gap-4">
+            {member?.photoUrl ? (
+              <img
+                src={member.photoUrl}
+                alt={member.name}
+                className="h-14 w-14 rounded-2xl border-2 border-orange-500/50 object-cover"
+              />
+            ) : (
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-700 bg-slate-800 text-xl font-bold text-orange-400">
+                {(member?.name || "M").charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div>
+              <h1 className="text-2xl font-bold text-white sm:text-3xl">
+                Welcome, {member?.name}
+              </h1>
+              <p className="text-sm text-slate-400">
+                Member ID:{" "}
+                <span className="font-mono font-semibold text-orange-400">
+                  {member?.memberId}
+                </span>{" "}
+                • Goal: {member?.goal}
+              </p>
+            </div>
           </div>
           <div className="flex items-center gap-3">
             <span
@@ -167,7 +178,6 @@ export default function MemberPortalPage() {
             { id: "pass", label: "QR Pass & Check-In", icon: QrCode },
             { id: "workouts", label: "Workouts & Logs", icon: Dumbbell },
             { id: "diet", label: "Diet Plans", icon: Utensils },
-            { id: "fees", label: "Fees & Payments", icon: CreditCard },
           ].map((tab) => {
             const Icon = tab.icon;
             return (
@@ -439,131 +449,6 @@ export default function MemberPortalPage() {
           </div>
         )}
 
-        {/* TAB 4: Fees & Payments */}
-        {activeTab === "fees" && (
-          <div className="space-y-6">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
-                <div>
-                  <h2 className="text-lg font-bold text-white">
-                    Current Plan: {member?.plan}
-                  </h2>
-                  <p className="text-sm text-slate-400">
-                    Valid Until:{" "}
-                    <span className="font-semibold text-white">{member?.expiryDate}</span>
-                  </p>
-                </div>
-                <span className="rounded-full bg-orange-500/20 px-4 py-1.5 text-xs font-bold uppercase text-orange-400">
-                  Status: {member?.membershipStatus}
-                </span>
-              </div>
-
-              <div className="mb-6 rounded-xl border border-slate-800 bg-slate-950 p-4">
-                <h3 className="text-sm font-bold text-white">
-                  Renew or Upgrade Membership Online (Razorpay)
-                </h3>
-                {renewMsg && (
-                  <p className="mt-2 rounded-lg bg-emerald-500/15 px-3 py-2 text-xs text-emerald-300">
-                    {renewMsg}
-                  </p>
-                )}
-                <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <select
-                    value={renewPlan}
-                    onChange={(e) => setRenewPlan(e.target.value)}
-                    className="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white"
-                  >
-                    {plans.length > 0 ? (
-                      plans.map((p) => (
-                        <option key={p.name} value={p.name}>
-                          {p.name} — ₹{Number(p.price).toLocaleString("en-IN")}
-                        </option>
-                      ))
-                    ) : (
-                      <>
-                        <option value="Monthly">Monthly — ₹1,500</option>
-                        <option value="Quarterly">Quarterly — ₹4,000</option>
-                        <option value="Yearly">Yearly — ₹13,500</option>
-                      </>
-                    )}
-                  </select>
-                  <div className="sm:w-64">
-                    <RazorpayCheckoutButton
-                      plan={renewPlan}
-                      prefill={{
-                        name: member?.name,
-                        email: member?.email,
-                        phone: member?.phone,
-                      }}
-                      buttonText={`Pay & Renew (${renewPlan})`}
-                      onSuccess={async (paymentDetails) => {
-                        const res = await fetch("/api/payments/verify", {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({
-                            ...paymentDetails,
-                            plan: renewPlan,
-                            purpose: "renewal",
-                          }),
-                        });
-                        const data = await res.json();
-                        if (res.ok) {
-                          setRenewMsg(data.message);
-                          loadPortalData();
-                        } else {
-                          setRenewMsg(data.error || "Payment verification failed.");
-                        }
-                      }}
-                      onError={(err) => setRenewMsg(err)}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <h3 className="mb-3 text-base font-bold text-white">Payment History</h3>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-slate-800 text-xs uppercase text-slate-400">
-                    <tr>
-                      <th className="py-2.5">Plan</th>
-                      <th className="py-2.5">Amount</th>
-                      <th className="py-2.5">Method</th>
-                      <th className="py-2.5">Paid Date</th>
-                      <th className="py-2.5">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800/70">
-                    {payments.map((p) => (
-                      <tr key={p._id}>
-                        <td className="py-3 font-medium text-white">{p.plan}</td>
-                        <td className="py-3 text-slate-200">
-                          ₹{Number(p.amount).toLocaleString("en-IN")}
-                        </td>
-                        <td className="py-3 text-slate-400">{p.method}</td>
-                        <td className="py-3 font-mono text-xs text-slate-400">
-                          {p.paidDate || "-"}
-                        </td>
-                        <td className="py-3">
-                          <span
-                            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                              p.status === "Paid"
-                                ? "bg-emerald-500/20 text-emerald-400"
-                                : p.status === "Pending"
-                                ? "bg-amber-500/20 text-amber-400"
-                                : "bg-rose-500/20 text-rose-400"
-                            }`}
-                          >
-                            {p.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        )}
       </main>
     </div>
   );

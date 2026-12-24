@@ -47,7 +47,7 @@ export async function POST(req) {
       plan = "Monthly",
       goal = "General Fitness",
       password = "member123",
-      paymentStatus = "Paid",
+      photoUrl = "",
       joinDate,
       expiryDate,
     } = await req.json();
@@ -73,8 +73,6 @@ export async function POST(req) {
       );
     }
 
-    const planDoc = await db.collection("plans").findOne({ name: plan });
-    const feeAmount = planDoc ? planDoc.price : 1500;
     const qrToken = generateSecureQrToken();
     const start = joinDate || getTodayDateString();
     const end = expiryDate || calculateExpiryDate(plan, new Date(start));
@@ -86,8 +84,7 @@ export async function POST(req) {
       email: normalizedEmail,
       phone: phone.trim(),
       plan,
-      feeAmount,
-      paymentStatus,
+      photoUrl: photoUrl || "",
       qrToken,
       membershipStatus: isExpired ? "expired" : "active",
       joinDate: start,
@@ -108,19 +105,7 @@ export async function POST(req) {
       createdAt: new Date(),
     });
 
-    await db.collection("payments").insertOne({
-      memberId,
-      memberName: name.trim(),
-      plan,
-      amount: feeAmount,
-      status: paymentStatus,
-      method: paymentStatus === "Paid" ? "Cash" : "Pending",
-      paidDate: paymentStatus === "Paid" ? start : null,
-      dueDate: end,
-      createdAt: new Date(),
-    });
-
-    return NextResponse.json({ member: memberDoc }, { status: 201 });
+    return NextResponse.json({ member: memberDoc, initialPassword: password }, { status: 201 });
   } catch (err) {
     console.error("POST members error:", err);
     return NextResponse.json({ error: "Failed to create member." }, { status: 500 });
