@@ -6,6 +6,7 @@ import Navbar from "@/components/Navbar";
 import QrScanner from "@/components/QrScanner";
 import MemberIdCard from "@/components/MemberIdCard";
 import CameraPhotoCapture from "@/components/CameraPhotoCapture";
+import { compressImageToDataUrl } from "@/lib/image-utils";
 import {
   QrCode,
   Users,
@@ -162,16 +163,29 @@ export default function AdminDashboardPage() {
     }
   }
 
-  function handleMemberPhotoUpload(e) {
+  async function uploadImageAsset(fileOrDataUrl, folder = "gym-members") {
+    const compressed = await compressImageToDataUrl(fileOrDataUrl, 200, 0.72);
+    const res = await fetch("/api/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ imageDataUrl: compressed, folder }),
+    });
+    const data = await res.json();
+    if (res.ok && data.url) {
+      return data.url;
+    }
+    return compressed;
+  }
+
+  async function handleMemberPhotoUpload(e) {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setNewMember((prev) => ({ ...prev, photoUrl: reader.result }));
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      const url = await uploadImageAsset(file, "gym-members");
+      setNewMember((prev) => ({ ...prev, photoUrl: url }));
+    } catch (err) {
+      console.error(err);
+    }
   }
 
   async function handleAddMember(e) {
@@ -306,16 +320,15 @@ export default function AdminDashboardPage() {
     }
   }
 
-  function handleLogoUpload(e) {
+  async function handleLogoUpload(e) {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setGymInfo({ ...gymInfo, logoUrl: reader.result });
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      const url = await uploadImageAsset(file, "gym-logos");
+      setGymInfo((prev) => ({ ...prev, logoUrl: url }));
+    } catch (err) {
+      console.error(err);
+    }
   }
 
   async function handleChangeAdminCreds(e) {
@@ -705,9 +718,10 @@ export default function AdminDashboardPage() {
                     Member Photo (Locked after registration)
                   </label>
                   <CameraPhotoCapture
-                    onCapture={(dataUrl) =>
-                      setNewMember((prev) => ({ ...prev, photoUrl: dataUrl }))
-                    }
+                    onCapture={async (dataUrl) => {
+                      const url = await uploadImageAsset(dataUrl, "gym-members");
+                      setNewMember((prev) => ({ ...prev, photoUrl: url }));
+                    }}
                   />
                   <div className="text-[11px] text-slate-400">Or upload from device:</div>
                   <input

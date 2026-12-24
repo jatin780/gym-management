@@ -49,7 +49,7 @@ export default function CameraPhotoCapture({ onCapture }) {
     const video = videoRef.current;
     if (!video || !video.videoWidth) return;
 
-    const size = 320;
+    const size = 200;
     const canvas = document.createElement("canvas");
     canvas.width = size;
     canvas.height = size;
@@ -62,7 +62,7 @@ export default function CameraPhotoCapture({ onCapture }) {
     const sy = (vh - minDim) / 2;
 
     ctx.drawImage(video, sx, sy, minDim, minDim, 0, 0, size, size);
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
 
     stopStream();
     setOpen(false);
