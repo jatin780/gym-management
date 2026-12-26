@@ -8,14 +8,21 @@ export async function GET() {
     await ensureSeeded();
     const db = await getDb();
     const routines = await db.collection("routines").find({}).toArray();
-    return NextResponse.json({
-      workouts: routines
-        .filter((r) => r.type === "workout")
-        .map((r) => ({ ...r, _id: r._id.toString() })),
-      diets: routines
-        .filter((r) => r.type === "diet")
-        .map((r) => ({ ...r, _id: r._id.toString() })),
-    });
+    return NextResponse.json(
+      {
+        workouts: routines
+          .filter((r) => r.type === "workout")
+          .map((r) => ({ ...r, _id: r._id.toString() })),
+        diets: routines
+          .filter((r) => r.type === "diet")
+          .map((r) => ({ ...r, _id: r._id.toString() })),
+      },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+        },
+      }
+    );
   } catch (err) {
     console.error("GET routines error:", err);
     return NextResponse.json({ error: "Failed to fetch routines." }, { status: 500 });

@@ -5,7 +5,6 @@ import { ensureSeeded } from "@/lib/seed";
 
 export async function GET() {
   try {
-    await ensureSeeded();
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ user: null }, { status: 200 });

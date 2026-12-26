@@ -8,7 +8,14 @@ export async function GET() {
     await ensureSeeded();
     const db = await getDb();
     const info = await db.collection("gym_info").findOne({ _id: "main" });
-    return NextResponse.json({ gymInfo: info });
+    return NextResponse.json(
+      { gymInfo: info },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+        },
+      }
+    );
   } catch (err) {
     console.error("GET gym-info error:", err);
     return NextResponse.json({ error: "Failed to load gym info." }, { status: 500 });
