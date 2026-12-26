@@ -36,7 +36,8 @@ export async function POST(req) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { memberId, workoutTitle, duration, notes, date } = await req.json();
+    const { memberId, workoutTitle, duration, exercisesCount, notes, date } =
+      await req.json();
     const targetMemberId =
       session.role === "admin" && memberId ? memberId.toUpperCase() : session.memberId;
 
@@ -57,6 +58,7 @@ export async function POST(req) {
       memberName: member?.name || session.name,
       workoutTitle,
       duration: duration || "45 mins",
+      exercisesCount: Number(exercisesCount) > 0 ? Number(exercisesCount) : 1,
       notes: notes || "",
       date: date || getTodayDateString(),
       createdAt: new Date(),

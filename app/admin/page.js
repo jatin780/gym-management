@@ -6,6 +6,7 @@ import Navbar from "@/components/Navbar";
 import QrScanner from "@/components/QrScanner";
 import MemberIdCard from "@/components/MemberIdCard";
 import CameraPhotoCapture from "@/components/CameraPhotoCapture";
+import PasswordInput from "@/components/PasswordInput";
 import { compressImageToDataUrl } from "@/lib/image-utils";
 import {
   QrCode,
@@ -1301,30 +1302,25 @@ export default function AdminDashboardPage() {
                 <label className="mb-1 block text-xs text-slate-400">
                   Current Password (Required)
                 </label>
-                <input
-                  type="password"
+                <PasswordInput
                   required
                   value={adminCreds.currentPassword}
                   onChange={(e) =>
                     setAdminCreds({ ...adminCreds, currentPassword: e.target.value })
                   }
-                  placeholder="••••••••"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white"
                 />
               </div>
               <div>
                 <label className="mb-1 block text-xs text-slate-400">
                   New Password (min 6 chars, optional)
                 </label>
-                <input
-                  type="password"
+                <PasswordInput
                   minLength={6}
+                  placeholder="Leave blank to keep current"
                   value={adminCreds.newPassword}
                   onChange={(e) =>
                     setAdminCreds({ ...adminCreds, newPassword: e.target.value })
                   }
-                  placeholder="Leave blank to keep current"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white"
                 />
               </div>
             </div>

@@ -102,6 +102,14 @@ export default function Navbar({
 
           {user ? (
             <div className="flex items-center gap-3 pl-2">
+              {user.role === "member" && (
+                <Link
+                  href="/pr"
+                  className="rounded-lg border border-orange-500/40 bg-orange-500/10 px-3.5 py-2 text-sm font-semibold text-orange-300 transition hover:bg-orange-500/20"
+                >
+                  PR Section
+                </Link>
+              )}
               <Link
                 href={user.role === "admin" ? "/admin" : "/member"}
                 className="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-orange-400"
@@ -174,6 +182,15 @@ export default function Navbar({
             <div className="mt-2 flex flex-col gap-2 border-t border-slate-800 pt-3">
               {user ? (
                 <>
+                  {user.role === "member" && (
+                    <Link
+                      href="/pr"
+                      onClick={() => setMobileOpen(false)}
+                      className="rounded-lg border border-orange-500/40 bg-orange-500/10 px-4 py-2 text-center text-sm font-semibold text-orange-300"
+                    >
+                      PR Section
+                    </Link>
+                  )}
                   <Link
                     href={user.role === "admin" ? "/admin" : "/member"}
                     className="rounded-lg bg-orange-500 px-4 py-2 text-center text-sm font-semibold text-slate-950"
