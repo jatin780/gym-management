@@ -2,14 +2,14 @@ import PwaInstaller from "@/components/PwaInstaller";
 import "./globals.css";
 
 export const metadata = {
-  title: "IronPulse Fitness Club — Gym Management & QR Attendance",
+  title: "The Fitness Club Ambah — Gym Management & QR Attendance",
   description:
-    "Modern Gym Management System with Member Management, Workout & Diet Plans, and Dual QR Code Attendance.",
+    "The Fitness Club Ambah — Member Management, Workout & Diet Plans, PR Section, and QR Code Attendance.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "IronPulse",
+    title: "Fitness Club",
   },
   icons: {
     icon: "/icons/icon-192x192.png",

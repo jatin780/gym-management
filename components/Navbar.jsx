@@ -49,7 +49,7 @@ export function GymLogoBadge({ logoUrl, logoIcon = "Dumbbell", size = "md" }) {
 
 export default function Navbar({
   user,
-  gymName = "IronPulse Fitness Club",
+  gymName = "The Fitness Club Ambah",
   logoUrl = "",
   logoIcon = "Dumbbell",
 }) {

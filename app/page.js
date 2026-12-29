@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 
 const FALLBACK_INFO = {
-  name: "IronPulse Fitness Club",
+  name: "The Fitness Club Ambah",
   tagline: "Forge Strength. Elevate Discipline. Transform Daily.",
   intro:
     "IronPulse Fitness Club is a modern strength, conditioning, and functional training facility designed for beginners and seasoned athletes alike.",
