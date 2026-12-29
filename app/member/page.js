@@ -8,6 +8,11 @@ import MemberIdCard from "@/components/MemberIdCard";
 import QrScanner from "@/components/QrScanner";
 import PasswordInput from "@/components/PasswordInput";
 import {
+  getDaysUntilExpiry,
+  buildWhatsAppLink,
+  sendAppNotification,
+} from "@/lib/expiry-utils";
+import {
   QrCode,
   CalendarCheck,
   Dumbbell,
@@ -18,6 +23,8 @@ import {
   CheckCircle2,
   AlertTriangle,
   PlusCircle,
+  MessageCircle,
+  X,
 } from "lucide-react";
 
 const ALL_DAYS = [
@@ -80,6 +87,7 @@ export default function MemberPortalPage() {
     confirmPassword: "",
   });
   const [passMsg, setPassMsg] = useState(null);
+  const [showExpiryPopup, setShowExpiryPopup] = useState(false);
 
   const [loading, setLoading] = useState(true);
 
@@ -127,6 +135,23 @@ export default function MemberPortalPage() {
       if (routRes.diets) setDiets(routRes.diets);
       if (logRes.logs) setWorkoutLogs(logRes.logs);
       if (infoRes.gymInfo) setGymInfo(infoRes.gymInfo);
+
+      if (authData.member) {
+        const dLeft = getDaysUntilExpiry(authData.member.expiryDate);
+        if (
+          authData.member.membershipStatus === "expired" ||
+          (dLeft !== null && dLeft <= 5)
+        ) {
+          setShowExpiryPopup(true);
+          const msg =
+            dLeft !== null && dLeft < 0
+              ? `Your ${authData.member.plan} membership expired on ${authData.member.expiryDate}. Please renew!`
+              : dLeft === 0
+              ? `Last day! Your ${authData.member.plan} membership expires TODAY.`
+              : `Your ${authData.member.plan} membership expires in ${dLeft} day(s) (${authData.member.expiryDate}).`;
+          sendAppNotification("Gym Membership Renewal Reminder", msg);
+        }
+      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -236,6 +261,22 @@ export default function MemberPortalPage() {
     0
   );
 
+  const daysLeft = getDaysUntilExpiry(member?.expiryDate);
+  const isExpiredOrExpiring =
+    member?.membershipStatus === "expired" ||
+    (daysLeft !== null && daysLeft <= 5);
+  const ownerPhone = gymInfo?.owner?.phone || gymInfo?.contact?.phone || "";
+  const memberRenewWaLink = buildWhatsAppLink(
+    ownerPhone,
+    `Hi ${gymInfo?.owner?.name || "Admin"}, I am ${member?.name} (Member ID: ${
+      member?.memberId
+    }). My ${member?.plan} membership ${
+      daysLeft !== null && daysLeft < 0
+        ? `expired on ${member?.expiryDate}`
+        : `is expiring on ${member?.expiryDate}`
+    }. Please renew my gym membership.`
+  );
+
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-300 flex items-center justify-center">
@@ -254,6 +295,99 @@ export default function MemberPortalPage() {
       />
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        {/* Persistent Expiry Banner */}
+        {isExpiredOrExpiring && (
+          <div className="no-print mb-6 flex flex-col justify-between gap-3 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
+              <div className="text-sm">
+                <p className="font-bold text-rose-300">
+                  {daysLeft !== null && daysLeft < 0
+                    ? `Membership Expired (${member?.expiryDate})`
+                    : daysLeft === 0
+                    ? "Last Day! Your Gym Membership Expires Today"
+                    : `Membership Expiring Soon — ${daysLeft} Day(s) Left (${member?.expiryDate})`}
+                </p>
+                <p className="text-xs text-slate-300">
+                  Please renew your membership at the gym reception to avoid entry
+                  interruption.
+                </p>
+              </div>
+            </div>
+            {memberRenewWaLink && (
+              <a
+                href={memberRenewWaLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+              >
+                <MessageCircle className="h-4 w-4" />
+                Request Renewal on WhatsApp
+              </a>
+            )}
+          </div>
+        )}
+
+        {/* Member Expiry App Popup Modal */}
+        {showExpiryPopup && isExpiredOrExpiring && (
+          <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+            <div className="w-full max-w-md rounded-2xl border border-rose-500/40 bg-slate-900 p-6 shadow-2xl">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/20 text-rose-400">
+                    <AlertTriangle className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-white">
+                      {daysLeft !== null && daysLeft < 0
+                        ? "Membership Expired"
+                        : "Membership Expiring Soon"}
+                    </h3>
+                    <p className="text-xs text-rose-300">
+                      Member ID: {member?.memberId}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowExpiryPopup(false)}
+                  className="text-slate-400 hover:text-white"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <p className="mt-4 text-sm leading-relaxed text-slate-300">
+                {daysLeft !== null && daysLeft < 0
+                  ? `Your ${member?.plan} gym membership expired on ${member?.expiryDate}. Please renew your membership to continue scanning your QR pass.`
+                  : daysLeft === 0
+                  ? `Today is the LAST DAY of your ${member?.plan} membership (${member?.expiryDate}). Please renew today!`
+                  : `Your ${member?.plan} gym membership will expire in ${daysLeft} day(s) on ${member?.expiryDate}. Please renew soon!`}
+              </p>
+
+              <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+                {memberRenewWaLink && (
+                  <a
+                    href={memberRenewWaLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-500 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    WhatsApp Owner
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowExpiryPopup(false)}
+                  className="flex-1 rounded-xl border border-slate-700 py-2.5 text-sm font-semibold text-slate-200 hover:bg-slate-800"
+                >
+                  OK, Got It
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Header */}
         <div className="no-print mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-4">
