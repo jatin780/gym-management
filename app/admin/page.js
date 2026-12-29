@@ -260,7 +260,7 @@ export default function AdminDashboardPage() {
   }
 
   async function handleQuickRenew(member) {
-    const daysMap = { Monthly: 30, Quarterly: 90, Yearly: 365 };
+    const daysMap = { Monthly: 30, Quarterly: 90, "4 Months": 120, Yearly: 365 };
     const days = daysMap[member.plan] || 30;
     const base = new Date();
     base.setDate(base.getDate() + days);
@@ -877,6 +877,7 @@ export default function AdminDashboardPage() {
                 >
                   <option value="Monthly">Monthly (30 Days)</option>
                   <option value="Quarterly">Quarterly (90 Days)</option>
+                  <option value="4 Months">4 Months (120 Days)</option>
                   <option value="Yearly">Yearly (365 Days)</option>
                 </select>
                 <input
